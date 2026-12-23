@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recipes</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#2f5d50">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Recipes">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<style>
+body.locked .filters{display:none}
+.retry{padding:9px 18px;border:none;border-radius:8px;background:#2f5d50;color:#fff;
+ font-size:15px;cursor:pointer}
+.lock{grid-column:1/-1;width:100%;max-width:380px;margin:56px auto;background:#fff;
+ border:1px solid #e6e1d9;border-radius:14px;padding:26px 28px;text-align:center}
+.lock h2{margin:0 0 6px;font-size:19px;color:#2f5d50}
+.lock .hint{margin:0 0 16px;font-size:13px;color:#7a736a}
+.lock input{width:100%;padding:11px 12px;border:1px solid #d6cfc4;border-radius:8px;
+ font-size:16px;margin-bottom:10px}
+.lock button{width:100%;padding:11px;border:none;border-radius:8px;background:#2f5d50;
+ color:#fff;font-size:16px;cursor:pointer}
+.lock button:disabled{opacity:.6}
+#lockMsg{min-height:1.3em;font-size:13.5px;color:#8a3b2a;margin:12px 0 0}
+.offline{position:absolute;right:18px;top:50%;transform:translateY(-50%);
+ background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.4);
+ border-radius:18px;padding:6px 14px;font-size:13px;cursor:pointer;white-space:nowrap}
+.offline.busy{cursor:progress}
+.offline.done{background:transparent;border-color:transparent;opacity:.85;cursor:default}
+.offline.warn{background:#8a5a24;border-color:#8a5a24}
+@media (max-width:640px){.offline{position:static;transform:none;margin-top:9px}}
+.awakebar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.awake{padding:4px 13px;border:1px solid #c3d2cb;border-radius:16px;background:#fff;
+ cursor:pointer;font-size:12.5px;color:#2f5d50}
+.awake.on{background:#2f5d50;color:#fff;border-color:#2f5d50}
+.awakeHint{font-size:11.5px;color:#8b847a}
+</style><style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',
+ 'PingFang TC','Hiragino Sans','Microsoft JhengHei',sans-serif;
+ background:#faf8f5;color:#22201d}
+header{background:#2f5d50;color:#fff;padding:18px 22px;position:sticky;top:0;z-index:20;
+ box-shadow:0 2px 10px rgba(0,0,0,.12)}
+header h1{margin:0;font-size:20px;letter-spacing:.3px}
+header .sub{opacity:.85;font-size:13px;margin-top:3px}
+.filters{background:#fff;padding:12px 22px;border-bottom:1px solid #e6e1d9;
+ position:sticky;top:var(--hdr,92px);z-index:19;display:flex;gap:10px;flex-wrap:wrap;
+ align-items:center}
+button,select,input,.card{touch-action:manipulation}
+.filters select,.filters input{padding:7px 10px;border:1px solid #d6cfc4;border-radius:7px;
+ font-size:14px;background:#fff;color:#22201d}
+.filters input[type=search]{min-width:220px;flex:1}
+.count{font-size:13px;color:#6b645b;margin-left:auto;white-space:nowrap}
+main{padding:20px 22px;max-width:1400px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.card{background:#fff;border:1px solid #e6e1d9;border-radius:11px;overflow:hidden;
+ cursor:pointer;transition:transform .12s,box-shadow .12s;display:flex;flex-direction:column}
+.card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.10)}
+.card img{width:100%;height:135px;object-fit:cover;background:#ece7df;display:block}
+.card .noimg{height:135px;background:linear-gradient(135deg,#e8e2d8,#d8d0c3)}
+.card .body{padding:10px 12px 12px;flex:1;display:flex;flex-direction:column;gap:5px}
+.card h3{margin:0;font-size:14px;line-height:1.35;font-weight:600}
+.badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.badge{font-size:10.5px;padding:2px 7px;border-radius:20px;background:#eef2ef;color:#3a5d52;
+ border:1px solid #dde5e0;white-space:nowrap}
+.badge.cui{background:#fdf1e6;color:#8a5a24;border-color:#f3ddc4}
+.badge.lang{background:#eef0f5;color:#3d4a6b;border-color:#dde2ec}
+.rating{font-size:12px;color:#8a6d1f;font-weight:600}
+.rating small{color:#8b847a;font-weight:400}
+.meta{font-size:11.5px;color:#7a736a}
+dialog{border:none;border-radius:14px;padding:0;max-width:820px;width:92vw;
+ box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.dlg{padding:26px 30px 34px}
+.dlg img{width:100%;max-height:320px;object-fit:cover;border-radius:10px;margin-bottom:14px}
+.dlg h2{margin:0 0 6px;font-size:24px}
+.dlg .facts{font-size:13.5px;color:#5f584f;margin-bottom:16px}
+.dlg h4{margin:22px 0 8px;font-size:15px;color:#2f5d50;
+ border-bottom:2px solid #e6e1d9;padding-bottom:5px}
+.dlg li{margin-bottom:7px}
+.dlg ol li{margin-bottom:12px}
+.nw{white-space:nowrap;background:#eef2ef;padding:1px 5px;border-radius:4px;
+ font-weight:600;font-size:.94em}
+.close{position:sticky;top:0;float:right;background:#2f5d50;color:#fff;border:none;
+ width:32px;height:32px;border-radius:50%;font-size:17px;cursor:pointer;z-index:2}
+.src{margin-top:20px;padding-top:12px;border-top:1px solid #e6e1d9;
+ font-size:12px;color:#8b847a;word-break:break-all}
+.scaler{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#f3f6f4;
+ border:1px solid #dde5e0;border-radius:9px;padding:9px 12px;margin-bottom:12px}
+.scaler label{font-weight:600;font-size:13.5px;color:#2f5d50}
+.scaler button{width:28px;height:28px;border-radius:6px;border:1px solid #c3d2cb;
+ background:#fff;font-size:16px;cursor:pointer;line-height:1;color:#2f5d50}
+.scaler button:hover{background:#e7efeb}
+.scaler input{width:72px;padding:5px 8px;border:1px solid #c3d2cb;border-radius:6px;
+ font-size:14px;text-align:center}
+.scaler .unit{font-size:13px;color:#5f584f}
+.scaler .hint{font-size:11.5px;color:#8b847a;flex-basis:100%}
+li.scaled{color:#8a5a24}
+.zhl{display:block;color:#44608f;font-size:.95em;margin-top:2px}
+.zsub{font-size:15px;color:#6b645b;font-weight:400;margin-top:3px}
+.card h3 .zht{display:block;font-weight:400;font-size:12px;color:#7a736a;margin-top:2px}
+.langbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.langbar .lb{padding:4px 13px;border:1px solid #c3d2cb;border-radius:16px;background:#fff;
+ cursor:pointer;font-size:12.5px;color:#2f5d50}
+.langbar .lb.on{background:#2f5d50;color:#fff;border-color:#2f5d50}
+.langbar .mt{font-size:11px;color:#9a938a;margin-left:4px}
+</style></head><body>
+<header><h1>Recipes 食譜</h1>
+<div class="sub">Private collection 私人收藏</div>
+</header>
+<div class="filters">
+  <select id="fCuisine"></select><select id="fCourse"></select><select id="fDiet"></select>
+  <select id="fRating"><option value="">Any rating</option>
+    <option value="4">4.0★ and up</option><option value="4.5">4.5★ and up</option>
+    <option value="4.8">4.8★ and up</option></select>
+  <select id="fTm"><option value="">Any model 任何型號</option></select>
+  <select id="fLang"><option value="">All languages 全部語言</option>
+    <option value="en">English</option>
+    <option value="zh-Hant">繁體中文</option>
+    <option value="zh-Hans">简体中文</option></select>
+  <input type="search" id="fSearch" placeholder="Search 搜尋 — title or ingredient…">
+  <span class="count" id="count"></span>
+</div>
+<main><div class="grid" id="grid"><p style="color:#8b847a">Opening… 開啟中…</p></div></main>
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+<script>window.__COURSES__=["Starters & Salads", "Soups", "Main – Meat & Poultry", "Main – Fish & Seafood", "Main – Vegetarian", "Main – Other", "Pasta, Rice & Noodles", "One-Pot", "Side Dishes", "Snacks & Finger Food", "Breakfast", "Breads & Rolls", "Baking – Savoury", "Baking – Sweet", "Desserts & Sweets", "Drinks", "Sauces & Dips – Savoury", "Sauces & Dips – Sweet", "Basics", "Other"];</script>
+<script>
+// Everything except this page, app.js and sw.js is encrypted with the site
+// password (AES-256-GCM, key from PBKDF2-SHA256; see scripts/build_site.py).
+// After the first unlock the key stays in this browser, so each device asks
+// only once. sw.js keeps offline copies; "Save for offline" fetches them all.
+(() => {
+  const grid = document.getElementById('grid');
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const plain = s => new TextDecoder().decode(b64(s));
+  // The title and subtitle shown after unlocking, and the storage names this site has
+  // used since its first version (unchanged, so devices stay unlocked and keep their
+  // offline copies). Kept encoded: this page is public, the names are not for search.
+  const NS = plain('Y29va2lkb28tYXJjaGl2ZQ=='), NAME = plain('Q29va2lkb28gQXJjaGl2ZQ=='), SUB = plain('QXJjaGl2ZWQgZnJvbSBDb29raWRvbyBmb3IgcGVyc29uYWwgdXNl');
+  const STORE = NS + '-key', CACHE = NS;
+  let KEY = null, META = null;
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+  window.unseal = buf => crypto.subtle.decrypt(
+    {name: 'AES-GCM', iv: new Uint8Array(buf, 0, 12)}, KEY, new Uint8Array(buf, 12));
+
+  const fail = err => {
+    grid.innerHTML = '<p style="color:#8a3b2a">Could not load the recipes (' + err.message +
+      '). Check the connection and try again. 無法載入食譜，請檢查網絡後再試。</p>' +
+      // a Home Screen app has no reload button of its own
+      '<p><button type="button" class="retry" onclick="location.reload()">Reload 重新載入</button></p>';
+  };
+  const codeV = () => META.code || META.v;
+
+  async function keyWorks(){
+    try { return new TextDecoder().decode(await unseal(b64(META.check).buffer)) === NS; }
+    catch (e) { return false; }
+  }
+
+  // Drop offline copies left over from earlier builds.
+  async function pruneOld(){
+    try {
+      const cache = await caches.open(CACHE);
+      for (const req of await cache.keys()) {
+        const v = new URL(req.url).searchParams.get('v');
+        if (v && v !== META.v && v !== codeV()) await cache.delete(req);
+      }
+    } catch (e) { /* no Cache API: nothing to prune */ }
+  }
+
+  // "Save for offline": copy every file the archive needs into this browser.
+  async function offlineButton(){
+    if (!('caches' in window) || !('serviceWorker' in navigator)) return;
+    let cache;
+    try { cache = await caches.open(CACHE); } catch (e) { return; }
+    const names = [...new Set(window.__RECIPES__.map(r => r.image).filter(Boolean))];
+    const urls = ['./', 'key.json', 'app.js?v=' + codeV(), 'data/recipes.bin?v=' + META.v,
+                  ...names.map(n => `img/${n}.bin?v=${META.v}`)]
+                 .map(u => new URL(u, location.href).href);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    document.querySelector('header').appendChild(btn);
+    const show = (text, state) => {
+      btn.textContent = text;
+      btn.className = 'offline' + (state ? ' ' + state : '');
+      btn.disabled = state === 'busy' || state === 'done';
+    };
+    const missing = async () => {
+      const hits = await Promise.all(urls.map(u => cache.match(u)));
+      return urls.filter((u, i) => !hits[i]);
+    };
+    if (!(await missing()).length) return show('✓ Saved for offline 已離線儲存', 'done');
+    show('⬇ Save for offline 離線儲存');
+    btn.addEventListener('click', async () => {
+      try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+      const todo = await missing();
+      let done = urls.length - todo.length, failed = 0;
+      const progress = () => show(`Saving ${Math.round(100 * done / urls.length)}% 儲存中…`, 'busy');
+      progress();
+      const worker = async () => {
+        while (todo.length) {
+          const u = todo.shift();
+          try {
+            const res = await fetch(u);
+            if (!res.ok) throw new Error(res.status);
+            if (await cache.match(u)) await res.arrayBuffer();   // the service worker kept it
+            else await cache.put(u, res);
+            done++;
+          } catch (e) { failed++; }
+          progress();
+        }
+      };
+      await Promise.all([worker(), worker(), worker()]);
+      if (failed) show('⚠ Some files missed: tap to retry 部分未儲存，輕觸重試', 'warn');
+      else show('✓ Saved for offline 已離線儲存', 'done');
+    });
+  }
+
+  async function openArchive(){
+    document.body.classList.remove('locked');
+    grid.innerHTML = '<p style="color:#8b847a">Loading recipes… 載入中…</p>';
+    try {
+      const res = await fetch('data/recipes.bin?v=' + META.v);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      window.__RECIPES__ = JSON.parse(new TextDecoder().decode(await unseal(await res.arrayBuffer())));
+      window.SITE_V = META.v;
+      window.SITE_NS = NS;
+      document.getElementById('fTm').innerHTML = plain('PG9wdGlvbiB2YWx1ZT0iIj5BbnkgVGhlcm1vbWl4PC9vcHRpb24+CiAgICA8b3B0aW9uIHZhbHVlPSJUTTYiIHNlbGVjdGVkPlRNNiBvbmx5PC9vcHRpb24+PG9wdGlvbiB2YWx1ZT0iVE03Ij5UTTc8L29wdGlvbj4KICAgIDxvcHRpb24gdmFsdWU9IlRNNSI+VE01PC9vcHRpb24+PG9wdGlvbiB2YWx1ZT0iVE0zMSI+VE0zMTwvb3B0aW9uPg==');   // the appliance filter's real choices
+      // Unlocked: now the page may say what it is.
+      document.title = NAME;
+      document.querySelector('header h1').textContent = NAME;
+      document.querySelector('header .sub').textContent =
+        `${SUB} · ${window.__RECIPES__.length.toLocaleString('en-US')} recipes`;
+      const label = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+      if (label) label.content = NAME;       // the name offered by "Add to Home Screen"
+      const s = document.createElement('script');
+      s.src = 'app.js?v=' + codeV();
+      s.onload = offlineButton;              // after app.js, so its offline copy is counted
+      s.onerror = () => fail(new Error('the viewer did not load'));
+      document.body.appendChild(s);
+    } catch (err) { fail(err); }
+  }
+
+  function askPassword(){
+    document.body.classList.add('locked');
+    grid.innerHTML = `<form class="lock" id="lockForm">
+      <h2>🔒 Recipes 食譜</h2>
+      <div class="hint">Enter the password 請輸入密碼</div>
+      <input type="password" id="pw" autocomplete="current-password" autocapitalize="off"
+        autocorrect="off" spellcheck="false" placeholder="Password 密碼" required>
+      <button id="pwGo">Open 開啟</button>
+      <div id="lockMsg"></div></form>`;
+    const pw = document.getElementById('pw'), go = document.getElementById('pwGo');
+    const say = t => { document.getElementById('lockMsg').textContent = t; };
+    document.getElementById('lockForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      go.disabled = true; say('Unlocking… 解鎖中…');
+      try {
+        const base = await crypto.subtle.importKey('raw',
+          new TextEncoder().encode(pw.value.normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
+        KEY = await crypto.subtle.deriveKey(
+          {name: 'PBKDF2', salt: b64(META.salt), iterations: META.rounds, hash: 'SHA-256'},
+          base, {name: 'AES-GCM', length: 256}, true, ['decrypt']);
+        if (!(await keyWorks())) {
+          say('Wrong password. 密碼不正確。'); go.disabled = false; pw.select(); return;
+        }
+        try {
+          const raw = new Uint8Array(await crypto.subtle.exportKey('raw', KEY));
+          localStorage.setItem(STORE, btoa(String.fromCharCode(...raw)));
+        } catch (err) { /* private browsing: it will ask again next time */ }
+        openArchive();
+      } catch (err) { say('Could not unlock: ' + err.message); go.disabled = false; }
+    });
+  }
+
+  async function start(){
+    if (!window.crypto || !crypto.subtle)
+      return fail(new Error('this browser cannot unlock it here; use the https:// address'));
+    try {
+      const res = await fetch('key.json', {cache: 'no-cache'});
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      META = await res.json();
+    } catch (err) { return fail(err); }
+    pruneOld();
+    try {
+      const saved = localStorage.getItem(STORE);
+      if (saved) {
+        KEY = await crypto.subtle.importKey('raw', b64(saved), 'AES-GCM', true, ['decrypt']);
+        if (await keyWorks()) return openArchive();
+        localStorage.removeItem(STORE);        // password changed since: ask again
+      }
+    } catch (err) { /* no storage, or a bad saved key: ask for the password */ }
+    askPassword();
+  }
+  start();
+})();
+</script>
+</body></html>
